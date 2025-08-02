@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pranjal Das - System Mastery Matrix</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+        
+        :root {
+            --primary-color: #00ff88; --highlight-color: #ff00ff; --secondary-color: #00ffff; --warning-color: #ffaa00; --bg-color: #0a0a0a; --border-color: #005544; --text-color: #bbbbbb; --header-bg: rgba(85, 0, 85, 0.3); --content-bg: rgba(10, 25, 20, 0.9);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Share Tech Mono', monospace; background: var(--bg-color); color: var(--primary-color); overflow-x: hidden; line-height: 1.6; min-height: 100vh; }
+        
+        .cyber-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 20% 80%, rgba(0, 255, 136, 0.15) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255, 0, 136, 0.15) 0%, transparent 50%), radial-gradient(circle at 40% 40%, rgba(0, 136, 255, 0.15) 0%, transparent 50%), radial-gradient(circle at 60% 80%, rgba(255, 136, 0, 0.1) 0%, transparent 50%); animation: pulse 6s ease-in-out infinite alternate; }
+        .grid-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: linear-gradient(rgba(0, 255, 136, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 136, 0.05) 1px, transparent 1px); background-size: 40px 40px; animation: gridMove 25s linear infinite; }
+        .hud-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+        .hud-corner { position: absolute; width: 100px; height: 100px; border: 2px solid rgba(0, 255, 136, 0.3); }
+        .hud-corner.top-left { top: 20px; left: 20px; border-right: none; border-bottom: none; } .hud-corner.top-right { top: 20px; right: 20px; border-left: none; border-bottom: none; } .hud-corner.bottom-left { bottom: 20px; left: 20px; border-right: none; border-top: none; } .hud-corner.bottom-right { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+        
+        @keyframes pulse { 0% { opacity: 0.7; } 100% { opacity: 1; } } @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(40px, 40px); } } @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.3; } }
+
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; padding: 60px 20px; position: relative; z-index: 10; }
+        .glitch-title { font-family: 'Orbitron', monospace; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 20px; color: var(--primary-color); text-align: center; text-shadow: 0 0 20px rgba(0, 255, 136, 0.5); }
+        .subtitle { font-size: 18px; color: var(--primary-color); margin-bottom: 60px; text-align: center; letter-spacing: 3px; position: relative; }
+        .subtitle::after { content: '_'; animation: blink 1s infinite; }
+
+        .accordion-item { border: 2px solid var(--border-color); margin-bottom: 20px; transition: border-color 0.3s ease; clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%, 0 20px); }
+        .accordion-item:hover { border-color: var(--highlight-color); }
+        .accordion-header { background: var(--header-bg); padding: 15px 20px; font-family: 'Orbitron', monospace; font-size: 1.2rem; text-transform: uppercase; color: var(--primary-color); letter-spacing: 2px; cursor: pointer; width: 100%; border: none; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+        .accordion-header::after { content: '[+]'; font-size: 1.5rem; color: var(--highlight-color); transition: transform 0.3s ease; }
+        .accordion-item.active .accordion-header::after { content: '[-]'; }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.8s ease-in-out; background: var(--content-bg); padding: 0 25px; }
+        
+        .tool-list, .materials-list, .skill-matrix-body { padding: 25px 0; }
+        .tool-entry, .material-entry { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid rgba(0, 255, 136, 0.2); }
+        .tool-entry:last-child, .material-entry:last-child { border-bottom: none; }
+        .tool-info, .material-info { flex-grow: 1; min-width: 300px; }
+        .tool-name a, .material-name a { color: var(--highlight-color); font-size: 1.1rem; text-decoration: none; font-weight: bold; transition: all 0.2s ease; }
+        .tool-name a:hover, .material-name a:hover { color: #ff88ff; text-shadow: 0 0 8px var(--highlight-color); }
+        .tool-description, .material-description { color: var(--text-color); font-size: 0.9rem; margin-top: 5px; }
+        
+        .tool-status { flex-shrink: 0; padding: 5px 12px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; border: 1px solid; min-width: 120px; text-align: center; }
+        .status-primary { background: rgba(0, 255, 136, 0.1); color: var(--primary-color); border-color: var(--primary-color); } .status-integrated { background: rgba(0, 255, 255, 0.1); color: var(--secondary-color); border-color: var(--secondary-color); } .status-operational { background: rgba(255, 170, 0, 0.1); color: var(--warning-color); border-color: var(--warning-color); } .status-auxiliary { background: rgba(255, 0, 136, 0.1); color: var(--highlight-color); border-color: var(--highlight-color); } .status-repository { background: rgba(180, 180, 180, 0.1); color: #cccccc; border-color: #cccccc; }
+        .status-experimental { background: rgba(255, 255, 0, 0.1); color: #ffff00; border-color: #ffff00; }
+
+
+        .sub-category-title { color: var(--primary-color); font-family: 'Orbitron', monospace; text-transform: uppercase; font-size: 1rem; letter-spacing: 1px; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid rgba(0, 255, 136, 0.3); padding-bottom: 5px; }
+        .sub-category-title-minor { color: var(--secondary-color); font-size: 0.9rem; text-transform: uppercase; margin-top: 15px; margin-bottom: 10px; padding-left: 10px; border-left: 2px solid var(--secondary-color);}
+        .skill-list, .robotics-grid { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding-top: 10px; }
+        .skill-list li { background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); color: var(--primary-color); padding: 5px 10px; font-size: 0.8rem; }
+        .robotics-component-btn { background: rgba(255, 0, 136, 0.1); border: 1px solid var(--highlight-color); color: var(--highlight-color); padding: 8px 12px; font-family: 'Share Tech Mono', monospace; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; }
+        .robotics-component-btn:hover { background: var(--highlight-color); color: var(--bg-color); box-shadow: 0 0 10px var(--highlight-color); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content { background: var(--content-bg); border: 2px solid var(--highlight-color); padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; clip-path: polygon(20px 0, 100% 0, 100% 100%, 0 100%, 0 20px); }
+        .close-modal-btn { position: absolute; top: 15px; right: 20px; background: none; border: none; color: var(--highlight-color); font-size: 2rem; cursor: pointer; }
+        .modal-title { font-family: 'Orbitron', monospace; color: var(--highlight-color); font-size: 1.5rem; margin-bottom: 15px; }
+        .modal-description { color: var(--text-color); font-size: 1rem; margin-bottom: 25px;}
+        .modal-buttons { display: flex; gap: 15px; flex-wrap: wrap;}
+        .modal-btn { display: inline-block; text-decoration: none; padding: 10px 20px; border: 2px solid; font-size: 1rem; text-transform: uppercase; transition: all 0.3s ease; text-align: center; }
+        .btn-details { border-color: var(--secondary-color); color: var(--secondary-color); background: rgba(0, 255, 255, 0.1); }
+        .btn-details:hover { background: var(--secondary-color); color: var(--bg-color); box-shadow: 0 0 15px var(--secondary-color); }
+        .btn-google { border-color: var(--primary-color); color: var(--primary-color); background: rgba(0, 255, 136, 0.1); }
+        .btn-google:hover { background: var(--primary-color); color: var(--bg-color); box-shadow: 0 0 15px var(--primary-color); }
+        
+        .page-footer { margin-top: 60px; text-align: center; }
+        .back-link-container { margin-bottom: 30px; }
+        .back-link { display: inline-block; text-decoration: none; padding: 12px 25px; font-family: 'Orbitron', monospace; border: 2px solid #ff0088; color: #ff0088; background: rgba(255, 0, 136, 0.1); font-size: 16px; text-transform: uppercase; transition: all 0.3s ease; cursor: pointer; }
+        .back-link:hover { background: #ff0088; color: var(--bg-color); box-shadow: 0 0 20px #ff0088; }
+        .copyright-notice { font-size: 12px; color: #00aa55; opacity: 0.7; }
+
+        @media (max-width: 768px) { .tool-entry, .material-entry { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div><div class="grid-overlay"></div>
+    <div class="hud-overlay"><div class="hud-corner top-left"></div><div class="hud-corner top-right"></div><div class="hud-corner bottom-left"></div><div class="hud-corner bottom-right"></div></div>
+    
+    <div class="container">
+        <h1 class="glitch-title" data-text="System Mastery Matrix">System Mastery Matrix</h1>
+        <p class="subtitle">QUERY_COMPLETE >> DISPLAYING_SKILL_&_TOOL_REGISTRY</p>
+
+        <div class="accordion">
+
+            <!-- AI & AUTOMATION TOOLS -->
+            <div class="accordion-item"><button class="accordion-header">AI & Automation Tools</button><div class="accordion-content"><div class="tool-list">
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://zapier.com/" target="_blank" rel="noopener noreferrer">Zapier</a></div><div class="tool-description">A cloud-based automation nexus for creating resilient, self-running data chains between web apps.</div></div><div class="tool-status status-primary">Primary</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://n8n.io/" target="_blank" rel="noopener noreferrer">n8n.io</a></div><div class="tool-description">A powerful, self-hostable workflow automation tool offering granular control over integrations.</div></div><div class="tool-status status-primary">Primary</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://github.com/features/copilot" target="_blank" rel="noopener noreferrer">GitHub Copilot</a></div><div class="tool-description">A direct neural co-processor predicting and autocompleting logical sequences in real-time.</div></div><div class="tool-status status-integrated">Integrated</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://copilot.microsoft.com/" target="_blank" rel="noopener noreferrer">MS Copilot</a></div><div class="tool-description">Microsoft's integrated AI assistant for system-wide productivity, code generation, and research.</div></div><div class="tool-status status-integrated">Integrated</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://cursor.sh/" target="_blank" rel="noopener noreferrer">Cursor</a></div><div class="tool-description">An AI-native code editor that integrates logic engines directly into the development environment.</div></div><div class="tool-status status-integrated">Integrated</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.blackbox.ai/" target="_blank" rel="noopener noreferrer">Blackbox.ai</a></div><div class="tool-description">An AI coding assistant designed to find and generate code snippets, answering technical questions instantly.</div></div><div class="tool-status status-integrated">Integrated</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://fathom.video/" target="_blank" rel="noopener noreferrer">Fathom.video</a></div><div class="tool-description">Auditory data-stream interceptor that transcribes tactical briefings (meetings) into actionable intelligence.</div></div><div class="tool-status status-integrated">Integrated</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://lovable.dev/" target="_blank" rel="noopener noreferrer">Lovable.dev</a></div><div class="tool-description">A suite of AI-powered tools designed to accelerate software development and testing cycles.</div></div><div class="tool-status status-integrated">Integrated</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude.ai</a></div><div class="tool-description">Specialized in processing long-form context and complex document analysis for superior prompt interpretation.</div></div><div class="tool-status status-operational">Operational</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://grok.x.ai/" target="_blank" rel="noopener noreferrer">Grok</a></div><div class="tool-description">An AI assistant with real-time access to network data streams, specializing in up-to-the-minute synthesis.</div></div><div class="tool-status status-operational">Operational</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://notebooklm.google/" target="_blank" rel="noopener noreferrer">NotebookLM</a></div><div class="tool-description">A private research engine that grounds its logic in your uploaded source materials for high-fidelity QnA.</div></div><div class="tool-status status-operational">Operational</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://gamma.app/" target="_blank" rel="noopener noreferrer">Gamma</a></div><div class="tool-description">An automated presentation forge for generating clean strategic decks and visual reports.</div></div><div class="tool-status status-operational">Operational</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.gumloop.com/" target="_blank" rel="noopener noreferrer">Gumloop</a></div><div class="tool-description">Deploys intelligent chat-based interfaces to automate information collection and workflow triggers.</div></div><div class="tool-status status-operational">Operational</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.getrevio.com/" target="_blank" rel="noopener noreferrer">GetRevio</a></div><div class="tool-description">A conversational AI chatbot that remembers past interactions to provide reflective insights.</div></div><div class="tool-status status-operational">Operational</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://logo.com/" target="_blank" rel="noopener noreferrer">Logo.com</a></div><div class="tool-description">An AI-driven branding platform for rapidly creating logos, icons, and other brand assets.</div></div><div class="tool-status status-operational">Operational</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.cognition-labs.com/" target="_blank" rel="noopener noreferrer">Devin.ai</a></div><div class="tool-description">The first recognized fully autonomous AI software engineer, capable of independent project execution.</div></div><div class="tool-status status-experimental">Experimental</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://studio.google.com/" target="_blank" rel="noopener noreferrer">Google Studio AI</a></div><div class="tool-description">A platform leveraging generative AI for real-time content creation and live stream enhancements.</div></div><div class="tool-status status-experimental">Experimental</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.higgsfield.ai/" target="_blank" rel="noopener noreferrer">Higgsfield.ai</a></div><div class="tool-description">A generative video engine capable of converting static 2D images into dynamic 360° video sequences.</div></div><div class="tool-status status-auxiliary">Auxiliary</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.youratlus.com/" target="_blank" rel="noopener noreferrer">YourAtlus</a></div><div class="tool-description">An AI voice agent capable of performing tasks like trip planning through conversational commands.</div></div><div class="tool-status status-auxiliary">Auxiliary</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://chataid.com/" target="_blank" rel="noopener noreferrer">ChatAid</a></div><div class="tool-description">A rapid-deployment personal AI for immediate data interrogation from any uploaded file type.</div></div><div class="tool-status status-auxiliary">Auxiliary</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.precision.co/" target="_blank" rel="noopener noreferrer">Precision.co</a></div><div class="tool-description">Business intelligence core that analyzes operational metrics to provide strategic system health insights.</div></div><div class="tool-status status-auxiliary">Auxiliary</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://onecompiler.com/" target="_blank" rel="noopener noreferrer">OneCompiler</a></div><div class="tool-description">An online compiler that supports over 50 programming languages for quick testing and prototyping.</div></div><div class="tool-status status-auxiliary">Auxiliary</div></div>
+                 <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://www.cloudflare.com/products/zero-trust/tunnel/" target="_blank" rel="noopener noreferrer">Cloudflare Tunnel</a></div><div class="tool-description">Creates a secure, outbound-only connection to the Cloudflare network, protecting local servers from direct attacks.</div></div><div class="tool-status status-auxiliary">Auxiliary</div></div>
+                <div class="tool-entry"><div class="tool-info"><div class="tool-name"><a href="https://huggingface.co/" target="_blank" rel="noopener noreferrer">Hugging Face</a></div><div class="tool-description">A community and data platform providing tools for building, training, and deploying ML models.</div></div><div class="tool-status status-repository">Repository</div></div>
+            </div></div></div>
+            
+            <!-- ARSENAL & MATERIALS -->
+            <div class="accordion-item"><button class="accordion-header">Arsenal & Materials</button><div class="accordion-content"><div class="materials-list">
+                 <div class="sub-category-title">Web Development</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=HTML" target="_blank" rel="noopener noreferrer">HTML</a>, 
+                    <a href="https://www.google.com/search?q=CSS" target="_blank" rel="noopener noreferrer">CSS</a>, 
+                    <a href="https://www.google.com/search?q=JavaScript" target="_blank" rel="noopener noreferrer">JavaScript</a>, 
+                    <a href="https://www.google.com/search?q=React.js" target="_blank" rel="noopener noreferrer">React.js</a>, 
+                    <a href="https://www.google.com/search?q=Next.js" target="_blank" rel="noopener noreferrer">Next.js</a>, 
+                    <a href="https://www.google.com/search?q=Tailwind+CSS" target="_blank" rel="noopener noreferrer">Tailwind</a>, 
+                    <a href="https://www.google.com/search?q=Node.js" target="_blank" rel="noopener noreferrer">Node.js</a>
+                 </div><div class="material-description">Tools to build websites & web apps.</div></div></div>
+                 <div class="sub-category-title">AI & Machine Learning</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a>, 
+                    <a href="https://www.google.com/search?q=NumPy" target="_blank" rel="noopener noreferrer">NumPy</a>, 
+                    <a href="https://www.google.com/search?q=Pandas" target="_blank" rel="noopener noreferrer">Pandas</a>, 
+                    <a href="https://www.google.com/search?q=Matplotlib" target="_blank" rel="noopener noreferrer">Matplotlib</a>, 
+                    <a href="https://www.google.com/search?q=Scikit-Learn" target="_blank" rel="noopener noreferrer">Scikit-Learn</a>, 
+                    <a href="https://www.google.com/search?q=TensorFlow" target="_blank" rel="noopener noreferrer">TensorFlow</a>, 
+                    <a href="https://www.google.com/search?q=PyTorch" target="_blank" rel="noopener noreferrer">PyTorch</a>, 
+                    <a href="https://www.google.com/search?q=Jupyter" target="_blank" rel="noopener noreferrer">Jupyter</a>
+                 </div><div class="material-description">To build bots, models, and automation systems.</div></div></div>
+                 <div class="sub-category-title">App Development</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Kotlin" target="_blank" rel="noopener noreferrer">Kotlin</a>, 
+                    <a href="https://www.google.com/search?q=Flutter" target="_blank" rel="noopener noreferrer">Flutter</a>, 
+                    <a href="https://www.google.com/search?q=Dart" target="_blank" rel="noopener noreferrer">Dart</a>, 
+                    <a href="https://www.google.com/search?q=Java" target="_blank" rel="noopener noreferrer">Java</a>, 
+                    <a href="https://www.google.com/search?q=Swift+programming+language" target="_blank" rel="noopener noreferrer">Swift (iOS)</a>, 
+                    <a href="https://www.google.com/search?q=XML" target="_blank" rel="noopener noreferrer">XML</a>, 
+                    <a href="https://www.google.com/search?q=Firebase" target="_blank" rel="noopener noreferrer">Firebase</a>
+                 </div><div class="material-description">To make Android/iOS apps.</div></div></div>
+                 <div class="sub-category-title">Game Development</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Unity+game+engine" target="_blank" rel="noopener noreferrer">Unity (C#)</a>, 
+                    <a href="https://www.google.com/search?q=Unreal+Engine" target="_blank" rel="noopener noreferrer">Unreal Engine (C++)</a>, 
+                    <a href="https://www.google.com/search?q=Godot+engine" target="_blank" rel="noopener noreferrer">Godot</a>, 
+                    <a href="https://www.google.com/search?q=Blender+3D" target="_blank" rel="noopener noreferrer">Blender (3D models)</a>
+                 </div><div class="material-description">To build PC, mobile, and console games.</div></div></div>
+                 <div class="sub-category-title">Data Science & Analytics</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a>, 
+                    <a href="https://www.google.com/search?q=R+programming" target="_blank" rel="noopener noreferrer">R</a>, 
+                    <a href="https://www.google.com/search?q=SQL" target="_blank" rel="noopener noreferrer">SQL</a>, 
+                    <a href="https://www.google.com/search?q=Microsoft+Excel" target="_blank" rel="noopener noreferrer">Excel</a>, 
+                    <a href="https://www.google.com/search?q=Microsoft+Power+BI" target="_blank" rel="noopener noreferrer">Power BI</a>, 
+                    <a href="https://www.google.com/search?q=Tableau+Software" target="_blank" rel="noopener noreferrer">Tableau</a>, 
+                    <a href="https://www.google.com/search?q=Pandas+library" target="_blank" rel="noopener noreferrer">Pandas</a>
+                 </div><div class="material-description">To analyze & visualize data.</div></div></div>
+                 <div class="sub-category-title">Freelancing Platforms</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Fiverr" target="_blank" rel="noopener noreferrer">Fiverr</a>, 
+                    <a href="https://www.google.com/search?q=Upwork" target="_blank" rel="noopener noreferrer">Upwork</a>, 
+                    <a href="https://www.google.com/search?q=Freelancer.com" target="_blank" rel="noopener noreferrer">Freelancer</a>, 
+                    <a href="https://www.google.com/search?q=Toptal" target="_blank" rel="noopener noreferrer">Toptal</a>, 
+                    <a href="https://www.google.com/search?q=PeoplePerHour" target="_blank" rel="noopener noreferrer">PeoplePerHour</a>
+                 </div><div class="material-description">To earn money from skills.</div></div></div>
+                 <div class="sub-category-title">Cybersecurity</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Linux" target="_blank" rel="noopener noreferrer">Linux</a>, 
+                    <a href="https://www.google.com/search?q=Python+for+cybersecurity" target="_blank" rel="noopener noreferrer">Python</a>, 
+                    <a href="https://www.google.com/search?q=Bash+scripting" target="_blank" rel="noopener noreferrer">Bash</a>, 
+                    <a href="https://www.google.com/search?q=Wireshark" target="_blank" rel="noopener noreferrer">Wireshark</a>, 
+                    <a href="https://www.google.com/search?q=Nmap" target="_blank" rel="noopener noreferrer">Nmap</a>, 
+                    <a href="https://www.google.com/search?q=Burp+Suite" target="_blank" rel="noopener noreferrer">Burp Suite</a>, 
+                    <a href="https://www.google.com/search?q=Metasploit" target="_blank" rel="noopener noreferrer">Metasploit</a>, 
+                    <a href="https://www.google.com/search?q=Kali+Linux" target="_blank" rel="noopener noreferrer">Kali Linux</a>
+                 </div><div class="material-description">To protect systems & hack ethically.</div></div></div>
+                 <div class="sub-category-title">Blockchain & Web3</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Solidity" target="_blank" rel="noopener noreferrer">Solidity</a>, 
+                    <a href="https://www.google.com/search?q=JavaScript" target="_blank" rel="noopener noreferrer">JavaScript</a>, 
+                    <a href="https://www.google.com/search?q=Ethereum" target="_blank" rel="noopener noreferrer">Ethereum</a>, 
+                    <a href="https://www.google.com/search?q=Hardhat" target="_blank" rel="noopener noreferrer">Hardhat</a>, 
+                    <a href="https://www.google.com/search?q=Web3.js" target="_blank" rel="noopener noreferrer">Web3.js</a>, 
+                    <a href="https://www.google.com/search?q=Rust+for+Solana" target="_blank" rel="noopener noreferrer">Rust (for Solana)</a>
+                 </div><div class="material-description">To build crypto apps, NFTs, etc.</div></div></div>
+                 <div class="sub-category-title">Automation & Scripting</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a>, 
+                    <a href="https://www.google.com/search?q=Shell+scripting" target="_blank" rel="noopener noreferrer">Shell</a>, 
+                    <a href="https://www.google.com/search?q=PowerShell" target="_blank" rel="noopener noreferrer">PowerShell</a>, 
+                    <a href="https://www.google.com/search?q=Zapier" target="_blank" rel="noopener noreferrer">Zapier</a>, 
+                    <a href="https://www.google.com/search?q=n8n.io" target="_blank" rel="noopener noreferrer">n8n</a>, 
+                    <a href="https://www.google.com/search?q=AutoHotKey" target="_blank" rel="noopener noreferrer">AutoHotKey</a>
+                 </div><div class="material-description">To automate boring tasks.</div></div></div>
+                 <div class="sub-category-title">UI/UX Design</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Figma" target="_blank" rel="noopener noreferrer">Figma</a>, 
+                    <a href="https://www.google.com/search?q=Adobe+XD" target="_blank" rel="noopener noreferrer">Adobe XD</a>, 
+                    <a href="https://www.google.com/search?q=Canva" target="_blank" rel="noopener noreferrer">Canva</a>, 
+                    <a href="https://www.google.com/search?q=Sketch+app" target="_blank" rel="noopener noreferrer">Sketch</a>
+                 </div><div class="material-description">To design app/web layouts.</div></div></div>
+                 <div class="sub-category-title">DevOps / Cloud / Backend</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Docker" target="_blank" rel="noopener noreferrer">Docker</a>, 
+                    <a href="https://www.google.com/search?q=Kubernetes" target="_blank" rel="noopener noreferrer">Kubernetes</a>, 
+                    <a href="https://www.google.com/search?q=AWS" target="_blank" rel="noopener noreferrer">AWS</a>, 
+                    <a href="https://www.google.com/search?q=Microsoft+Azure" target="_blank" rel="noopener noreferrer">Azure</a>, 
+                    <a href="https://www.google.com/search?q=Linux" target="_blank" rel="noopener noreferrer">Linux</a>, 
+                    <a href="https://www.google.com/search?q=Git" target="_blank" rel="noopener noreferrer">Git</a>, 
+                    <a href="https://www.google.com/search?q=CI/CD+tools" target="_blank" rel="noopener noreferrer">CI/CD tools</a>
+                 </div><div class="material-description">To manage servers & deploy apps.</div></div></div>
+                 <div class="sub-category-title">DSA (Data Structures & Algorithms)</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=C%2B%2B" target="_blank" rel="noopener noreferrer">C++</a>, 
+                    <a href="https://www.google.com/search?q=Java" target="_blank" rel="noopener noreferrer">Java</a>, 
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a> on platforms like 
+                    <a href="https://www.google.com/search?q=LeetCode" target="_blank" rel="noopener noreferrer">LeetCode</a>, 
+                    <a href="https://www.google.com/search?q=Codeforces" target="_blank" rel="noopener noreferrer">Codeforces</a>, 
+                    <a href="https://www.google.com/search?q=HackerRank" target="_blank" rel="noopener noreferrer">HackerRank</a>
+                 </div><div class="material-description">For interviews & coding logic.</div></div></div>
+                 <div class="sub-category-title">Content Creation / AI tools</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=CapCut" target="_blank" rel="noopener noreferrer">CapCut</a>, 
+                    <a href="https://www.google.com/search?q=Canva" target="_blank" rel="noopener noreferrer">Canva</a>, 
+                    <a href="https://www.google.com/search?q=RunwayML" target="_blank" rel="noopener noreferrer">RunwayML</a>, 
+                    <a href="https://www.google.com/search?q=Gamma+app" target="_blank" rel="noopener noreferrer">Gamma</a>, 
+                    <a href="https://www.google.com/search?q=Notion+AI" target="_blank" rel="noopener noreferrer">Notion AI</a>, 
+                    <a href="https://www.google.com/search?q=ChatGPT" target="_blank" rel="noopener noreferrer">ChatGPT</a>, 
+                    <a href="https://www.google.com/search?q=Descript" target="_blank" rel="noopener noreferrer">Descript</a>, 
+                    <a href="https://www.google.com/search?q=ElevenLabs" target="_blank" rel="noopener noreferrer">ElevenLabs</a>
+                 </div><div class="material-description">To make stuff fast & clean.</div></div></div>
+                 <div class="sub-category-title">Tech Educator / YouTuber</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=OBS+Studio" target="_blank" rel="noopener noreferrer">OBS</a>, 
+                    <a href="https://www.google.com/search?q=CapCut" target="_blank" rel="noopener noreferrer">CapCut</a>, 
+                    <a href="https://www.google.com/search?q=Canva" target="_blank" rel="noopener noreferrer">Canva</a>, 
+                    <a href="https://www.google.com/search?q=Screenity" target="_blank" rel="noopener noreferrer">Screenity</a>, 
+                    <a href="https://www.google.com/search?q=Descript" target="_blank" rel="noopener noreferrer">Descript</a>, 
+                    <a href="https://www.google.com/search?q=Audacity" target="_blank" rel="noopener noreferrer">Audacity</a>, 
+                    <a href="https://www.google.com/search?q=Notion" target="_blank" rel="noopener noreferrer">Notion</a>
+                 </div><div class="material-description">To teach, demo, or explain tech online.</div></div></div>
+                 <div class="sub-category-title">Prompt Engineering</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=ChatGPT" target="_blank" rel="noopener noreferrer">ChatGPT</a>, 
+                    <a href="https://www.google.com/search?q=Claude+AI" target="_blank" rel="noopener noreferrer">Claude</a>, 
+                    <a href="https://www.google.com/search?q=Google+Gemini" target="_blank" rel="noopener noreferrer">Gemini</a>, 
+                    <a href="https://www.google.com/search?q=PromptLayer" target="_blank" rel="noopener noreferrer">PromptLayer</a>, 
+                    <a href="https://www.google.com/search?q=FlowGPT" target="_blank" rel="noopener noreferrer">FlowGPT</a>, 
+                    <a href="https://www.google.com/search?q=AIPRM" target="_blank" rel="noopener noreferrer">AIPRM</a>
+                 </div><div class="material-description">Crafting banger prompts for AI tools.</div></div></div>
+                 <div class="sub-category-title">E-Commerce & Dropshipping</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Shopify" target="_blank" rel="noopener noreferrer">Shopify</a>, 
+                    <a href="https://www.google.com/search?q=WooCommerce" target="_blank" rel="noopener noreferrer">WooCommerce</a>, 
+                    <a href="https://www.google.com/search?q=Stripe" target="_blank" rel="noopener noreferrer">Stripe</a>, 
+                    <a href="https://www.google.com/search?q=Printify" target="_blank" rel="noopener noreferrer">Printify</a>, 
+                    <a href="https://www.google.com/search?q=PayPal+API" target="_blank" rel="noopener noreferrer">PayPal API</a>, 
+                    <a href="https://www.google.com/search?q=Mailchimp" target="_blank" rel="noopener noreferrer">Mailchimp</a>
+                 </div><div class="material-description">Sell stuff online, passive income grind.</div></div></div>
+                 <div class="sub-category-title">Backend API Dev</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Node.js" target="_blank" rel="noopener noreferrer">Node.js</a>, 
+                    <a href="https://www.google.com/search?q=Express.js" target="_blank" rel="noopener noreferrer">Express.js</a>, 
+                    <a href="https://www.google.com/search?q=Django" target="_blank" rel="noopener noreferrer">Django</a>, 
+                    <a href="https://www.google.com/search?q=Flask" target="_blank" rel="noopener noreferrer">Flask</a>, 
+                    <a href="https://www.google.com/search?q=MongoDB" target="_blank" rel="noopener noreferrer">MongoDB</a>, 
+                    <a href="https://www.google.com/search?q=REST+API" target="_blank" rel="noopener noreferrer">REST</a>, 
+                    <a href="https://www.google.com/search?q=GraphQL" target="_blank" rel="noopener noreferrer">GraphQL</a>
+                 </div><div class="material-description">Server logic & data flow.</div></div></div>
+                 <div class="sub-category-title">IoT (Internet of Things)</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Arduino" target="_blank" rel="noopener noreferrer">Arduino</a>, 
+                    <a href="https://www.google.com/search?q=ESP32" target="_blank" rel="noopener noreferrer">ESP32</a>, 
+                    <a href="https://www.google.com/search?q=Raspberry+Pi" target="_blank" rel="noopener noreferrer">Raspberry Pi</a>, 
+                    <a href="https://www.google.com/search?q=C/C%2B%2B" target="_blank" rel="noopener noreferrer">C/C++</a>, 
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a>, 
+                    <a href="https://www.google.com/search?q=MQTT" target="_blank" rel="noopener noreferrer">MQTT</a>, 
+                    <a href="https://www.google.com/search?q=Blynk" target="_blank" rel="noopener noreferrer">Blynk</a>
+                 </div><div class="material-description">Smart devices & automation.</div></div></div>
+                 <div class="sub-category-title">Graphic Design / Branding</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Figma" target="_blank" rel="noopener noreferrer">Figma</a>, 
+                    <a href="https://www.google.com/search?q=Canva" target="_blank" rel="noopener noreferrer">Canva</a>, 
+                    <a href="https://www.google.com/search?q=Adobe+Illustrator" target="_blank" rel="noopener noreferrer">Adobe Illustrator</a>, 
+                    <a href="https://www.google.com/search?q=Adobe+Photoshop" target="_blank" rel="noopener noreferrer">Photoshop</a>, 
+                    <a href="https://www.google.com/search?q=Remove.bg" target="_blank" rel="noopener noreferrer">Remove.bg</a>
+                 </div><div class="material-description">For logos, posts, banners, and thumbnails.</div></div></div>
+                 <div class="sub-category-title">Technical Writing</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Markdown" target="_blank" rel="noopener noreferrer">Markdown</a>, 
+                    <a href="https://www.google.com/search?q=Notion" target="_blank" rel="noopener noreferrer">Notion</a>, 
+                    <a href="https://www.google.com/search?q=GitBook" target="_blank" rel="noopener noreferrer">GitBook</a>, 
+                    <a href="https://www.google.com/search?q=Medium.com" target="_blank" rel="noopener noreferrer">Medium</a>, 
+                    <a href="https://www.google.com/search?q=Google+Docs" target="_blank" rel="noopener noreferrer">Google Docs</a>
+                 </div><div class="material-description">Write docs, tutorials, and manuals.</div></div></div>
+                 <div class="sub-category-title">Competitive Programming</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=C%2B%2B" target="_blank" rel="noopener noreferrer">C++</a>, 
+                    <a href="https://www.google.com/search?q=Java" target="_blank" rel="noopener noreferrer">Java</a>, 
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a> on 
+                    <a href="https://www.google.com/search?q=Codeforces" target="_blank" rel="noopener noreferrer">Codeforces</a>, 
+                    <a href="https://www.google.com/search?q=AtCoder" target="_blank" rel="noopener noreferrer">AtCoder</a>, 
+                    <a href="https://www.google.com/search?q=LeetCode" target="_blank" rel="noopener noreferrer">LeetCode</a>, 
+                    <a href="https://www.google.com/search?q=CodeChef" target="_blank" rel="noopener noreferrer">CodeChef</a>
+                 </div><div class="material-description">Speed coding and logic mastery.</div></div></div>
+                 <div class="sub-category-title">Mentoring & Teaching Code</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Google+Meet" target="_blank" rel="noopener noreferrer">Google Meet</a>, 
+                    <a href="https://www.google.com/search?q=Zoom" target="_blank" rel="noopener noreferrer">Zoom</a>, 
+                    <a href="https://www.google.com/search?q=WhiteboardFox" target="_blank" rel="noopener noreferrer">WhiteboardFox</a>, 
+                    <a href="https://www.google.com/search?q=Replit" target="_blank" rel="noopener noreferrer">Replit</a>, 
+                    <a href="https://www.google.com/search?q=CodeSandbox" target="_blank" rel="noopener noreferrer">CodeSandbox</a>, 
+                    <a href="https://www.google.com/search?q=Notion" target="_blank" rel="noopener noreferrer">Notion</a>
+                 </div><div class="material-description">For tutoring or online teaching.</div></div></div>
+                 <div class="sub-category-title">Finance & Algo Trading</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Python" target="_blank" rel="noopener noreferrer">Python</a>, 
+                    <a href="https://www.google.com/search?q=Pine+Script" target="_blank" rel="noopener noreferrer">Pine Script</a>, 
+                    <a href="https://www.google.com/search?q=TradingView" target="_blank" rel="noopener noreferrer">TradingView</a>, 
+                    <a href="https://www.google.com/search?q=Alpaca+API" target="_blank" rel="noopener noreferrer">Alpaca API</a>, 
+                    <a href="https://www.google.com/search?q=Pandas" target="_blank" rel="noopener noreferrer">Pandas</a>, 
+                    <a href="https://www.google.com/search?q=NumPy" target="_blank" rel="noopener noreferrer">NumPy</a>
+                 </div><div class="material-description">For stocks, crypto bots, and automation.</div></div></div>
+                 <div class="sub-category-title">APIs & Microservices</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=FastAPI" target="_blank" rel="noopener noreferrer">FastAPI</a>, 
+                    <a href="https://www.google.com/search?q=Flask" target="_blank" rel="noopener noreferrer">Flask</a>, 
+                    <a href="https://www.google.com/search?q=Express.js" target="_blank" rel="noopener noreferrer">Express</a>, 
+                    <a href="https://www.google.com/search?q=Docker" target="_blank" rel="noopener noreferrer">Docker</a>, 
+                    <a href="https://www.google.com/search?q=Postman" target="_blank" rel="noopener noreferrer">Postman</a>, 
+                    <a href="https://www.google.com/search?q=Redis" target="_blank" rel="noopener noreferrer">Redis</a>, 
+                    <a href="https://www.google.com/search?q=Apache+Kafka" target="_blank" rel="noopener noreferrer">Kafka</a>
+                 </div><div class="material-description">Small focused services in systems.</div></div></div>
+                 <div class="sub-category-title">Voice AI / Text-to-Speech</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=ElevenLabs" target="_blank" rel="noopener noreferrer">ElevenLabs</a>, 
+                    <a href="https://www.google.com/search?q=Play.ht" target="_blank" rel="noopener noreferrer">PlayHT</a>, 
+                    <a href="https://www.google.com/search?q=Bark+TTS" target="_blank" rel="noopener noreferrer">Bark</a>, 
+                    <a href="https://www.google.com/search?q=Tortoise+TTS" target="_blank" rel="noopener noreferrer">Tortoise TTS</a>
+                 </div><div class="material-description">Generate realistic AI voices.</div></div></div>
+                 <div class="sub-category-title">NLP (Natural Language Processing)</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=spaCy" target="_blank" rel="noopener noreferrer">Spacy</a>, 
+                    <a href="https://www.google.com/search?q=NLTK" target="_blank" rel="noopener noreferrer">NLTK</a>, 
+                    <a href="https://www.google.com/search?q=HuggingFace+Transformers" target="_blank" rel="noopener noreferrer">Transformers</a>, 
+                    <a href="https://www.google.com/search?q=HuggingFace" target="_blank" rel="noopener noreferrer">HuggingFace</a>, 
+                    <a href="https://www.google.com/search?q=OpenAI+API" target="_blank" rel="noopener noreferrer">OpenAI API</a>
+                 </div><div class="material-description">Understand & generate language.</div></div></div>
+                 <div class="sub-category-title">Augmented Reality (AR)</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=ARKit" target="_blank" rel="noopener noreferrer">ARKit</a>, 
+                    <a href="https://www.google.com/search?q=ARCore" target="_blank" rel="noopener noreferrer">ARCore</a>, 
+                    <a href="https://www.google.com/search?q=Unity" target="_blank" rel="noopener noreferrer">Unity</a>, 
+                    <a href="https://www.google.com/search?q=Vuforia" target="_blank" rel="noopener noreferrer">Vuforia</a>, 
+                    <a href="https://www.google.com/search?q=8thWall" target="_blank" rel="noopener noreferrer">8thWall</a>
+                 </div><div class="material-description">Blend real & virtual worlds.</div></div></div>
+                 <div class="sub-category-title">Psychology x Tech / Productivity</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Notion" target="_blank" rel="noopener noreferrer">Notion</a>, 
+                    <a href="https://www.google.com/search?q=Obsidian.md" target="_blank" rel="noopener noreferrer">Obsidian</a>, 
+                    <a href="https://www.google.com/search?q=Forest+App" target="_blank" rel="noopener noreferrer">Forest App</a>, 
+                    <a href="https://www.google.com/search?q=Cold+Turkey" target="_blank" rel="noopener noreferrer">Cold Turkey</a>, 
+                    <a href="https://www.google.com/search?q=Reclaim.ai" target="_blank" rel="noopener noreferrer">Reclaim.ai</a>
+                 </div><div class="material-description">Brain + Tech hacks.</div></div></div>
+                 <div class="sub-category-title">Mindset Building / Personal Growth</div>
+                 <div class="material-entry"><div class="material-info"><div class="material-name">
+                    <a href="https://www.google.com/search?q=Notion" target="_blank" rel="noopener noreferrer">Notion</a>, 
+                    <a href="https://www.google.com/search?q=Google+Keep" target="_blank" rel="noopener noreferrer">Google Keep</a>, 
+                    <a href="https://www.google.com/search?q=Obsidian.md" target="_blank" rel="noopener noreferrer">Obsidian</a>, 
+                    <a href="https://www.google.com/search?q=Tana.inc" target="_blank" rel="noopener noreferrer">Tana</a>, 
+                    <a href="https://www.google.com/search?q=Reflect.app" target="_blank" rel="noopener noreferrer">Reflect</a>
+                 </div><div class="material-description">(Journaling & grinding mind muscle).</div></div></div>
+            </div></div></div>
+            
+            <!-- HARDWARE & ROBOTICS SCHEMATICS -->
+            <div class="accordion-item"><button class="accordion-header">Hardware & Robotics Schematics</button><div class="accordion-content"><div class="tool-list">
+                <div class="sub-category-title">1. Microcontrollers & SBCs</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-arduino">Arduino (Uno, Nano)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-esp32">ESP32/ESP8266</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-rpi">Raspberry Pi (4, 5, Pico)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-stm32">STM32</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-beaglebone">BeagleBone</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-jetson-nano">NVIDIA Jetson Nano</button>
+                </div>
+                <div class="sub-category-title">2. Sensors</div>
+                <div class="sub-category-title-minor">Basic Sensors</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-ultrasonic">Ultrasonic (HC-SR04)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-ir-sensor">Infrared (IR)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-dht-bme">Temp/Humidity (DHT, BME280)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-pir-motion">PIR Motion</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-ldr">Light Sensor (LDR)</button>
+                </div>
+                <div class="sub-category-title-minor">Advanced Sensors</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-lidar">LiDAR (RPLIDAR)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-imu">IMU (MPU6050)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-gas-sensor">Gas/Air Quality (MQ series)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-fsr-load-cell">Force/Pressure (FSR)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-current-sensor">Current Sensor (ACS712)</button>
+                </div>
+                <div class="sub-category-title-minor">Vision & AI Sensors</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-camera-modules">Camera Modules (RPi Cam)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-tof-sensor">ToF Sensors</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-rgbd-sensor">RGB-D Sensors (RealSense)</button>
+                </div>
+                <div class="sub-category-title">3. Actuators & Motion Control</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-dc-motor">DC Motors</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-servo-motor">Servo Motors (SG90)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-stepper-motor">Stepper Motors (NEMA 17)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-bldc-motor">BLDC Motors</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-linear-actuator">Linear Actuators</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-solenoids">Solenoids</button>
+                </div>
+                <div class="sub-category-title">4. Motor Drivers & Controllers</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-l298n">L298N / L293D</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-stepper-drivers">DRV8825 / A4988</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-tb6612fng">TB6612FNG</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-vesc">VESC</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-odrive">ODrive</button>
+                </div>
+                <div class="sub-category-title">5. Communication Modules</div>
+                 <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-esp-wifi">Wi-Fi (ESP32)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-bluetooth-hc05">Bluetooth (HC-05)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-rf-nrf">RF (nRF24L01, LoRa)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-zigbee">Zigbee (XBee)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-gps-gsm">GSM/GPS (SIM800L)</button>
+                </div>
+                <div class="sub-category-title">6. Power Management</div>
+                 <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-lipo-battery">Batteries (LiPo, 18650)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-voltage-reg">Voltage Regulators</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-bms">BMS</button>
+                </div>
+                <div class="sub-category-title">7. Robotic Modules & Kits</div>
+                 <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-motor-shield">Driver Boards (Motor Shield)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-robotic-arms">Robotic Arms</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-chassis-wheels">Chassis & Wheels</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-grippers">Grippers & End Effectors</button>
+                </div>
+                <div class="sub-category-title">8. Software & AI Integration</div>
+                 <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-arduino-ide">Arduino IDE</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-ros">ROS</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-micropython">MicroPython</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-tf-lite">TensorFlow Lite</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-slam">SLAM</button>
+                </div>
+                <div class="sub-category-title">9. Miscellaneous Components</div>
+                 <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-relays-mosfets">Relays & MOSFETs</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-oled-lcd">LEDs & Displays</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-encoders">Encoders</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-prototyping">Prototyping Tools</button>
+                </div>
+                <div class="sub-category-title">10. Emerging Trends</div>
+                 <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-edge-ai">Edge AI (Coral, Jetson)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-swarm-robotics">Swarm Robotics</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-soft-robotics">Soft Robotics</button>
+                </div>
+                <div class="sub-category-title">11. Advanced Computing & AI Modules</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-jetson-orin">NVIDIA Jetson Orin</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-google-coral">Google Coral Edge TPU</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-openmv">OpenMV Cam</button>
+                </div>
+                 <div class="sub-category-title">12. Specialized Sensors & Modules</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-pulse-sensor">Pulse/Heart Rate Sensor</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-optical-flow">Optical Flow Sensors</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-gps-rtk">GPS with RTK</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-flex-sensors">Flex Sensors</button>
+                </div>
+                 <div class="sub-category-title">13. Motor & Actuator Upgrades</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-dynamixel">Dynamixel Servos</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-planetary-motors">Planetary Gear Motors</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-pams">Pneumatic Artificial Muscles</button>
+                </div>
+                <div class="sub-category-title">14. Power & Energy Innovations</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-supercapacitors">Supercapacitors</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-wireless-charging">Wireless Charging</button>
+                </div>
+                <div class="sub-category-title">15. Communication & Networking</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-5g-modules">5G Modules</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-can-bus">CAN Bus</button>
+                </div>
+                <div class="sub-category-title">16. Robotics-Specific ICs & Boards</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-pca9685">PCA9685 PWM Driver</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-fpga-boards">FPGA Boards</button>
+                </div>
+                <div class="sub-category-title">17. Swarm & Multi-Robot Systems</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-crazyflie">Crazyflie 2.1</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-kilobots">Kilobots</button>
+                </div>
+                <div class="sub-category-title">18. Soft Robotics Components</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-eap">Electroactive Polymers (EAPs)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-sma">Shape Memory Alloys</button>
+                </div>
+                <div class="sub-category-title">19. Human-Robot Interaction (HRI) Tools</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-respeaker">Voice Recognition (ReSpeaker)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-gesture-sensor">Gesture Control (APDS-9960)</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-emg-sensor">EMG Sensors (MyoWare)</button>
+                </div>
+                <div class="sub-category-title">20. Testing & Debugging Tools</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-logic-analyzer">Logic Analyzers</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-simulators">Robot Simulators (Gazebo)</button>
+                </div>
+                <div class="sub-category-title">21. Cutting-Edge Research Areas</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-neuromorphic">Neuromorphic Chips</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-self-healing">Self-Healing Materials</button>
+                </div>
+                <div class="sub-category-title">22. DIY & Open-Source Robotics Projects</div>
+                <div class="robotics-grid">
+                    <button class="robotics-component-btn" data-modal-target="#modal-opendog">OpenDog</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-bittle">Bittle</button>
+                    <button class="robotics-component-btn" data-modal-target="#modal-poppy">Poppy Project</button>
+                </div>
+            </div></div></div>
+
+            <!-- SKILLS TO MASTER -->
+            <div class="accordion-item"><button class="accordion-header">Skills to Master</button><div class="accordion-content"><div class="skill-matrix-body">
+                <div class="sub-category-title">CORE LIFE + HUMAN SKILLS</div>
+                <ul class="skill-list">
+                    <li>Communication</li><li>Public Speaking</li><li>Sales & Persuasion</li><li>Marketing (Digital & Personal)</li><li>Negotiation</li><li>Leadership & Team Management</li><li>Critical Thinking</li><li>Emotional Intelligence</li><li>Time Management</li><li>Personal Branding</li><li>Networking</li><li>Mind Mapping</li><li>Self-Discipline</li><li>Problem Solving</li>
+                </ul>
+                <div class="sub-category-title">TECH & DIGITAL SKILLS</div>
+                <ul class="skill-list">
+                    <li>Programming / Coding (Python, JavaScript, etc.)</li><li>Software Development</li><li>App Development (Flutter, Kotlin, Swift, Dart)</li><li>Web Development (HTML, CSS, JS, React, Node)</li><li>Backend API (Flask, FastAPI, Express)</li><li>Database Management (MySQL, MongoDB, Firebase)</li><li>Automation Tools (Zapier, n8n, Python scripts)</li><li>Cloud Computing (AWS, Azure, GCP)</li><li>Cybersecurity / Ethical Hacking (Kali, Wireshark, Burp)</li><li>AI & Machine Learning (TensorFlow, PyTorch, HuggingFace)</li><li>Prompt Engineering (ChatGPT, Claude, FlowGPT)</li><li>Data Science (Pandas, NumPy, Scikit-learn)</li><li>Data Analysis & Visualization (Power BI, Tableau)</li><li>DSA & Competitive Programming (LeetCode, Codeforces)</li><li>Robotics (Arduino, Raspberry Pi, ESP32)</li><li>Internet of Things (MQTT, Blynk, Node-RED)</li><li>Blockchain & Web3 (Solidity, Web3.js, Rust)</li><li>Game Development (Unity, Unreal, Godot)</li><li>Financial Tech / Trading Bots (Pine Script, TradingView)</li>
+                </ul>
+                <div class="sub-category-title">CREATIVE SKILLS</div>
+                <ul class="skill-list">
+                    <li>Graphic Designing (Canva, Figma, Adobe Illustrator)</li><li>UI/UX Design</li><li>Video Editing (CapCut, Adobe Premiere, Descript)</li><li>Animation (2D/3D – After Effects, Blender)</li><li>Presentation Design (Gamma.app, PowerPoint)</li><li>Content Creation (YouTube, Shorts, TikTok)</li><li>Podcast Editing / Audio Design</li><li>3D Modeling (Blender, Fusion 360)</li><li>AI Voice & TTS Tools (ElevenLabs, PlayHT)</li>
+                </ul>
+                <div class="sub-category-title">BUSINESS & MONEY SKILLS</div>
+                <ul class="skill-list">
+                    <li>Running a Business / Entrepreneurship</li><li>Startup Building (MVP, Product-Market Fit)</li><li>Product Management</li><li>Freelancing (Upwork, Fiverr, Freelancer)</li><li>E-commerce (Shopify, WooCommerce)</li><li>Client Acquisition & Retention</li><li>Branding & Storytelling</li><li>Monetization Strategies (Courses, Digital Goods, Gumroad)</li><li>Affiliate Marketing</li><li>Copywriting & SEO</li>
+                </ul>
+                 <div class="sub-category-title">ADVANCED / SPECIALIZED SKILLS</div>
+                <ul class="skill-list">
+                    <li>Space Research & Aerospace Fundamentals</li><li>Scientific Computing (MATLAB, SciPy)</li><li>Bioinformatics (Data + Biology)</li><li>Technical Writing (Docs, Manuals, Medium Blogs)</li><li>Hardware Engineering (PCB design, microcontrollers)</li><li>API Integration & Webhooks</li><li>Version Control (Git, GitHub)</li><li>Virtualization & Containers (Docker, Kubernetes)</li>
+                </ul>
+                <div class="sub-category-title">LEARNING, PRODUCTIVITY, MINDSET</div>
+                <ul class="skill-list">
+                    <li>Notion Mastery (Life OS, Tracking)</li><li>Obsidian / Tana (Second Brain Systems)</li><li>Reflective Journaling / Self Awareness</li><li>Digital Organization</li><li>Study Hacks & Memory Techniques</li><li>Touch Typing (90+ WPM)</li><li>Cold Emailing / DMs</li><li>Goal Setting & Habit Building</li><li>Time Blocking / Calendar Management</li>
+                </ul>
+            </div></div></div>
+        </div>
+
+        <div class="page-footer">
+            <div class="back-link-container"><a href="https://iPranjalDas.github.io" class="back-link">Return to Mainframe</a></div>
+            <p class="copyright-notice">© 2025 Pranjal Das. All rights reserved.</p>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
+            <button class="close-modal-btn" id="close-modal-btn">×</button>
+            <div id="modal-body-content"></div>
+        </div>
+    </div>
+
+    <div style="display:none;">
+        <!-- Modals for Hardware & Robotics -->
+        <div id="modal-arduino"><h3 class="modal-title">Arduino (Uno, Nano, Mega)</h3><p class="modal-description">A microcontroller (MCU) platform perfect for real-time, low-level control of sensors and actuators. It's the "nervous system" of a robot.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Arduino" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-esp32"><h3 class="modal-title">ESP32 / ESP8266</h3><p class="modal-description">A powerful, low-cost microcontroller with integrated Wi-Fi and Bluetooth, making it the primary choice for Internet of Things (IoT) robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=ESP32" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-rpi"><h3 class="modal-title">Raspberry Pi (4, 5, Pico)</h3><p class="modal-description">A credit-card-sized Single-Board Computer (SBC) running Linux. It serves as the high-level "brain" for complex tasks like computer vision and AI.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Raspberry+Pi" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-stm32"><h3 class="modal-title">STM32</h3><p class="modal-description">A family of high-performance 32-bit microcontrollers based on ARM Cortex-M, used where processing power and deterministic control are critical.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=STM32" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-beaglebone"><h3 class="modal-title">BeagleBone</h3><p class="modal-description">A Linux-based SBC known for its extensive I/O capabilities and real-time processing support, suitable for industrial automation.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=BeagleBone" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-jetson-nano"><h3 class="modal-title">NVIDIA Jetson Nano</h3><p class="modal-description">A compact, powerful AI computer for edge devices. It enables complex AI models to run directly on the robot for tasks like object recognition and navigation.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=NVIDIA+Jetson+Nano" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-ultrasonic"><h3 class="modal-title">Ultrasonic (HC-SR04)</h3><p class="modal-description">Measures distance by emitting an ultrasonic sound wave and timing the echo's return. A fundamental component for basic obstacle avoidance.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=HC-SR04+ultrasonic+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-ir-sensor"><h3 class="modal-title">Infrared (IR) Sensor</h3><p class="modal-description">Detects objects by emitting and receiving infrared light. Commonly used for simple obstacle detection and line-following applications.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Infrared+sensor+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-dht-bme"><h3 class="modal-title">Temp/Humidity (DHT11, BME280)</h3><p class="modal-description">Digital sensors that provide calibrated temperature, humidity (and pressure for BME280) readings. Used for environmental monitoring robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=DHT11+BME280+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-pir-motion"><h3 class="modal-title">PIR Motion Sensor</h3><p class="modal-description">A Passive Infrared (PIR) sensor that detects the infrared radiation emitted by moving bodies, used to detect human or animal presence.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=PIR+motion+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-ldr"><h3 class="modal-title">Light Sensor (LDR)</h3><p class="modal-description">A Light-Dependent Resistor (LDR) whose resistance decreases with increasing incident light intensity. Used for light-tracking or activation.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=LDR+light+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-lidar"><h3 class="modal-title">LiDAR (RPLIDAR)</h3><p class="modal-description">Light Detection and Ranging. It spins and shoots out laser beams to create a detailed 2D/3D map of the environment. Primary sensor for advanced navigation and SLAM.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=LiDAR+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-imu"><h3 class="modal-title">IMU (MPU6050)</h3><p class="modal-description">An Inertial Measurement Unit combines an accelerometer and gyroscope. It provides crucial data about the robot's orientation, rotation, and acceleration.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=IMU+MPU6050+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-gas-sensor"><h3 class="modal-title">Gas/Air Quality Sensor (MQ series)</h3><p class="modal-description">Sensors (like the MQ series) that can detect the presence of various gases in the air, such as smoke, CO2, or alcohol. Used for safety and environmental bots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=MQ+gas+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-fsr-load-cell"><h3 class="modal-title">Force/Pressure Sensor (FSR)</h3><p class="modal-description">A Force-Sensing Resistor is a material whose resistance changes when a force or pressure is applied. Used to give robots a sense of touch in grippers.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Force-Sensing+Resistor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-current-sensor"><h3 class="modal-title">Current Sensor (ACS712)</h3><p class="modal-description">A Hall effect-based linear current sensor that can measure both AC and DC current. Used to monitor motor power consumption and detect stalls.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=ACS712+current+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-camera-modules"><h3 class="modal-title">Camera Modules (RPi Cam)</h3><p class="modal-description">The "eyes" of the robot. Paired with a powerful processor, cameras enable advanced computer vision tasks like object recognition, face detection, and color tracking.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=robotics+camera+module" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-tof-sensor"><h3 class="modal-title">Time-of-Flight (ToF) Sensor</h3><p class="modal-description">An advanced distance sensor that measures the time it takes for a light signal (laser) to travel to an object and back, providing faster and more accurate readings.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Time-of-Flight+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-rgbd-sensor"><h3 class="modal-title">RGB-D Sensor (Intel RealSense)</h3><p class="modal-description">A sensor that combines a standard RGB camera with a depth (D) sensor, providing a 3D perception of the world. Essential for advanced navigation and gesture recognition.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=RGB-D+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-dc-motor"><h3 class="modal-title">DC Motors</h3><p class="modal-description">The most common motor for basic rotational movement, typically for driving wheels. Requires a motor driver (H-bridge) to control speed and direction.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=brushed+DC+motor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-servo-motor"><h3 class="modal-title">Servo Motors (SG90)</h3><p class="modal-description">Motors that can be commanded to move to a specific angle and hold that position. Essential for tasks requiring precise angular control, like robotic arms.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=servo+motor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-stepper-motor"><h3 class="modal-title">Stepper Motors (NEMA 17)</h3><p class="modal-description">Motors that move in discrete "steps," allowing for extremely precise positioning without a feedback sensor. Standard for 3D printers and CNC machines.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=stepper+motor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-bldc-motor"><h3 class="modal-title">Brushless DC (BLDC) Motors</h3><p class="modal-description">High-efficiency, high-speed motors with excellent power-to-weight ratios. They are the standard for aerial robotics (drones) and high-performance ground robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=brushless+DC+motor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-linear-actuator"><h3 class="modal-title">Linear Actuators</h3><p class="modal-description">Devices that create motion in a straight line (push/pull), as opposed to the circular motion of a motor. Used for tasks like lifting mechanisms.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=linear+actuator" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-solenoids"><h3 class="modal-title">Solenoids</h3><p class="modal-description">An electromagnetic coil that converts electrical energy into a linear pushing or pulling motion. Used for fast, short-stroke actions like locking mechanisms or valves.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=solenoid+actuator" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-l298n"><h3 class="modal-title">H-Bridge (L298N)</h3><p class="modal-description">An electronic circuit that enables a voltage to be applied across a load in either direction. The most common module used to control the speed and direction of DC motors.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=L298N+H-bridge" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-stepper-drivers"><h3 class="modal-title">Stepper Drivers (A4988)</h3><p class="modal-description">Specialized circuits required to control stepper motors. They translate simple step and direction signals from a microcontroller into the complex electrical sequences needed to turn the motor.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=A4988+stepper+driver" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-tb6612fng"><h3 class="modal-title">TB6612FNG</h3><p class="modal-description">A more modern and power-efficient alternative to the L298N H-bridge driver. It uses MOSFETs for better performance and produces less heat.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=TB6612FNG+motor+driver" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-vesc"><h3 class="modal-title">VESC</h3><p class="modal-description">An open-source, high-performance Electronic Speed Controller (ESC) designed for controlling BLDC motors. It offers extensive customization and is popular in advanced robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=VESC+project" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-odrive"><h3 class="modal-title">ODrive</h3><p class="modal-description">A high-performance, dual-channel motor controller for BLDC motors. It's designed for robotics applications requiring precise position, velocity, and torque control.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=ODrive+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-esp-wifi"><h3 class="modal-title">Wi-Fi (ESP32)</h3><p class="modal-description">Using the integrated Wi-Fi on microcontrollers like the ESP32 to connect robots to the internet for remote control, data logging, and IoT integration.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=ESP32+Wi-Fi+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-bluetooth-hc05"><h3 class="modal-title">Bluetooth (HC-05)</h3><p class="modal-description">A wireless communication module for short-range data transmission. Commonly used for remote control of a robot from a smartphone or computer.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=HC-05+Bluetooth+module" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-rf-nrf"><h3 class="modal-title">RF Modules (nRF24L01, LoRa)</h3><p class="modal-description">Radio Frequency modules that allow for wireless communication over longer distances than Bluetooth. Ideal for robot-to-robot communication or long-range remote control.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=nRF24L01+LoRa+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-zigbee"><h3 class="modal-title">Zigbee (XBee)</h3><p class="modal-description">A low-power wireless communication protocol ideal for creating mesh networks, allowing multiple robots in a swarm to communicate reliably with each other.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Zigbee+XBee+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-gps-gsm"><h3 class="modal-title">GSM/GPS (SIM800L, NEO-6M)</h3><p class="modal-description">Modules that combine GPS for location tracking and GSM for cellular communication. This allows a robot to report its position and be controlled from anywhere in the world.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=GSM+GPS+module" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-lipo-battery"><h3 class="modal-title">Batteries (LiPo, 18650)</h3><p class="modal-description">Lithium Polymer (LiPo) and Lithium-Ion (e.g., 18650 cells) batteries are the standard for mobile robotics due to their high energy density and ability to deliver high currents.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=LiPo+18650+battery+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-voltage-reg"><h3 class="modal-title">Voltage Regulators</h3><p class="modal-description">Components (like buck/boost converters) that provide a stable, constant output voltage regardless of changes in input voltage or load. Essential for safely powering sensitive components.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=voltage+regulator" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-bms"><h3 class="modal-title">BMS</h3><p class="modal-description">A Battery Management System is a circuit board that protects lithium-ion battery packs from overcharging, over-discharging, and short circuits, ensuring safety and longevity.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=battery+management+system" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-motor-shield"><h3 class="modal-title">Driver Boards (Motor Shield)</h3><p class="modal-description">Add-on boards (shields) that make it easy to control multiple motors and actuators from a microcontroller like an Arduino, often with built-in protection circuits.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Arduino+motor+shield" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-robotic-arms"><h3 class="modal-title">Robotic Arms</h3><p class="modal-description">Multi-axis manipulators, typically built with servo motors, designed to perform tasks like picking, placing, or interacting with objects.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=robotic+arm" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-chassis-wheels"><h3 class="modal-title">Chassis & Wheels</h3><p class="modal-description">The structural frame of the robot that holds all components. Can range from simple 2WD/4WD acrylic kits to complex frames with Mecanum wheels for omnidirectional movement.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=robot+chassis" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-grippers"><h3 class="modal-title">Grippers & End Effectors</h3><p class="modal-description">The "hand" of a robotic arm, designed to interact with objects. Can range from simple two-finger grippers to complex, multi-fingered hands or specialized tools.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=robot+end+effector" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-arduino-ide"><h3 class="modal-title">Arduino IDE</h3><p class="modal-description">The official Integrated Development Environment for programming Arduino microcontrollers. It provides a simple editor and tools to compile and upload code to the board.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Arduino+IDE" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-ros"><h3 class="modal-title">ROS (Robot Operating System)</h3><p class="modal-description">The industry-standard, open-source framework for building complex, modular robot software. It provides a rich ecosystem of libraries and tools for navigation, manipulation, and perception.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Robot+Operating+System" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-micropython"><h3 class="modal-title">MicroPython</h3><p class="modal-description">A lean and efficient implementation of the Python 3 programming language that is optimized to run on microcontrollers, making hardware programming more accessible.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=MicroPython" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-tf-lite"><h3 class="modal-title">TensorFlow Lite</h3><p class="modal-description">A version of Google's TensorFlow framework specifically designed for deploying machine learning models on mobile and embedded devices with limited computational resources.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=TensorFlow+Lite" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-slam"><h3 class="modal-title">SLAM</h3><p class="modal-description">Simultaneous Localization and Mapping is an algorithmic problem in robotics to construct a map of an unknown environment while simultaneously keeping track of an agent's location within it.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=SLAM+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-relays-mosfets"><h3 class="modal-title">Relays & MOSFETs</h3><p class="modal-description">Electronic switches used to control high-power circuits (like large motors or lights) with a low-power signal from a microcontroller.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=relay+module+and+mosfets" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-oled-lcd"><h3 class="modal-title">LEDs & Displays (OLED, LCD)</h3><p class="modal-description">Provide visual feedback to the user, displaying sensor data, status messages, or simple graphics. OLEDs are known for high contrast, while LCDs are cost-effective.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=OLED+LCD+display+arduino" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-encoders"><h3 class="modal-title">Encoders</h3><p class="modal-description">Devices that provide feedback on a motor's speed and rotational position. Essential for closed-loop control systems where precise movement is required.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=rotary+encoder" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-prototyping"><h3 class="modal-title">Prototyping Tools</h3><p class="modal-description">Essential tools for building and testing circuits, including breadboards for solderless connections, jumper wires, and custom-designed Printed Circuit Boards (PCBs).</p><div class="modal-buttons"><a href="https://www.google.com/search?q=electronics+prototyping" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-edge-ai"><h3 class="modal-title">Edge AI (Coral, Jetson)</h3><p class="modal-description">The practice of running AI algorithms directly on a local hardware device (the "edge"), eliminating the need for a constant connection to the cloud. Essential for fast, responsive robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Edge+AI" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-swarm-robotics"><h3 class="modal-title">Swarm Robotics</h3><p class="modal-description">A field of robotics that focuses on the coordinated behavior of large numbers of relatively simple robots, often inspired by social insects like ants or bees.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Swarm+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-soft-robotics"><h3 class="modal-title">Soft Robotics</h3><p class="modal-description">A subfield of robotics that deals with constructing robots from highly compliant materials, similar to those found in living organisms. It focuses on creating flexible and adaptable robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Soft+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-jetson-orin"><h3 class="modal-title">NVIDIA Jetson Orin</h3><p class="modal-description">A powerful, next-generation AI computer for robotics and edge AI. It delivers massive GPU acceleration for complex tasks like 3D perception and multi-sensor fusion.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=NVIDIA+Jetson+Orin" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-google-coral"><h3 class="modal-title">Google Coral Edge TPU</h3><p class="modal-description">A low-power, high-performance accelerator for running AI inference at the edge. It's designed to speed up TensorFlow Lite models on devices like the Raspberry Pi.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Google+Coral+Edge+TPU" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-openmv"><h3 class="modal-title">OpenMV Cam</h3><p class="modal-description">A compact, low-power camera module that makes it easy to implement machine vision applications. It is programmed using MicroPython.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=OpenMV+Cam" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-pulse-sensor"><h3 class="modal-title">Pulse/Heart Rate Sensor</h3><p class="modal-description">A sensor, often based on photoplethysmography (PPG), used to detect the rhythmic expansion of arteries, enabling heart rate monitoring for healthcare or fitness robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=pulse+heart+rate+sensor+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-optical-flow"><h3 class="modal-title">Optical Flow Sensors</h3><p class="modal-description">A sensor that tracks movement by analyzing sequential images. Commonly used in drones and mobile robots for position hold and velocity estimation without GPS.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=optical+flow+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-gps-rtk"><h3 class="modal-title">GPS with RTK</h3><p class="modal-description">Real-Time Kinematic (RTK) positioning is a satellite navigation technique used to enhance the precision of GPS data, achieving centimeter-level accuracy for autonomous vehicles.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=GPS+RTK" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-flex-sensors"><h3 class="modal-title">Flex Sensors</h3><p class="modal-description">A sensor whose resistance changes when it is bent. Used in applications like robotic gloves to detect finger movement or in soft robotics to measure bending angles.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=flex+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-dynamixel"><h3 class="modal-title">Dynamixel Servos</h3><p class="modal-description">A line of high-performance, network-controlled smart servos. They provide feedback on position, load, and temperature, and are daisy-chainable, making them ideal for complex humanoids.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Dynamixel+servo" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-planetary-motors"><h3 class="modal-title">Planetary Gear Motors</h3><p class="modal-description">DC motors equipped with a planetary gearbox, which allows for high torque output in a compact, durable package. Ideal for heavy-duty robotic applications.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=planetary+gear+motor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-pams"><h3 class="modal-title">Pneumatic Artificial Muscles (PAMs)</h3><p class="modal-description">Contractile devices operated by pressurized air. They mimic biological muscles, offering high power-to-weight ratios and compliant motion suitable for soft robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Pneumatic+Artificial+Muscles" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-supercapacitors"><h3 class="modal-title">Supercapacitors</h3><p class="modal-description">Energy storage devices that can be charged and discharged much faster than batteries. Used in robotics to provide quick bursts of power for actions like jumping.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=supercapacitor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-wireless-charging"><h3 class="modal-title">Wireless Charging</h3><p class="modal-description">Technology that allows a robot to recharge its batteries without a physical connection, enabling fully autonomous operation and docking at charging stations.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=wireless+charging+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-5g-modules"><h3 class="modal-title">5G Modules</h3><p class="modal-description">Communication modules that leverage 5G cellular networks to provide ultra-low-latency, high-bandwidth connectivity for real-time remote operation of robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=5G+robotics+module" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-can-bus"><h3 class="modal-title">CAN Bus</h3><p class="modal-description">A robust vehicle bus standard designed to allow microcontrollers and devices to communicate with each other's applications without a host computer. Common in industrial and automotive robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=CAN+bus+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-pca9685"><h3 class="modal-title">PCA9685 PWM Driver</h3><p class="modal-description">A 16-channel, 12-bit PWM/Servo driver controlled via I2C. It's an essential component for controlling a large number of servos or LEDs without using up all the microcontroller's pins.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=PCA9685" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-fpga-boards"><h3 class="modal-title">FPGA Boards</h3><p class="modal-description">Field-Programmable Gate Arrays are integrated circuits that can be configured by the user after manufacturing. They are used in robotics for high-speed, parallel processing tasks.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=FPGA+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-crazyflie"><h3 class="modal-title">Crazyflie 2.1</h3><p class="modal-description">A tiny, open-source quadcopter platform designed for research and education. Its small size and expandability make it a popular choice for swarm robotics experiments.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Crazyflie" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-kilobots"><h3 class="modal-title">Kilobots</h3><p class="modal-description">A low-cost, open-source robotic platform designed for testing collective algorithms on hundreds or thousands of robots. A key tool in swarm robotics research.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Kilobots" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-eap"><h3 class="modal-title">Electroactive Polymers (EAPs)</h3><p class="modal-description">Polymers that exhibit a change in size or shape when stimulated by an electric field. They are often referred to as artificial muscles and are a key component in soft robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Electroactive+Polymers" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-sma"><h3 class="modal-title">Shape Memory Alloys (SMA)</h3><p class="modal-description">Metal alloys (like Nitinol wire) that can be deformed but return to their original, pre-programmed shape when heated. They are used as lightweight, silent actuators in robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Shape+Memory+Alloy" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-respeaker"><h3 class="modal-title">Voice Recognition (ReSpeaker)</h3><p class="modal-description">An open-source, modular voice interface HAT for Raspberry Pi. It allows robots to have voice interaction capabilities, including keyword wake-up and cloud service integration.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=ReSpeaker" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-gesture-sensor"><h3 class="modal-title">Gesture Control (APDS-9960)</h3><p class="modal-description">A sensor that integrates gesture detection, proximity sensing, and ambient light sensing. It allows for contactless control of robots through simple hand movements.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=APDS-9960+gesture+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-emg-sensor"><h3 class="modal-title">EMG Sensors (MyoWare)</h3><p class="modal-description">Electromyography (EMG) sensors measure the electrical activity produced by skeletal muscles. They are used in prosthetics and exoskeletons to control robotic limbs with muscle signals.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=MyoWare+EMG+sensor" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-logic-analyzer"><h3 class="modal-title">Logic Analyzers</h3><p class="modal-description">An instrument that captures and displays signals from a digital system. It is an essential tool for debugging communication protocols like I2C, SPI, and UART between robotic components.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=logic+analyzer" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-simulators"><h3 class="modal-title">Robot Simulators (Gazebo)</h3><p class="modal-description">Software tools that allow for the modeling and simulation of robots in a virtual environment. They are crucial for testing algorithms for navigation, manipulation, and control before deploying on physical hardware.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=robot+simulator" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-neuromorphic"><h3 class="modal-title">Neuromorphic Chips</h3><p class="modal-description">Processors designed to mimic the structure and function of the human brain. These chips (like Intel's Loihi) enable low-power, event-based processing for advanced AI in robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=neuromorphic+computing" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-self-healing"><h3 class="modal-title">Self-Healing Materials</h3><p class="modal-description">An emerging class of smart materials that have the capability to autonomously repair damage to themselves. A key research area for creating more durable and resilient robots.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=self-healing+materials+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-opendog"><h3 class="modal-title">OpenDog</h3><p class="modal-description">An open-source project to create a four-legged quadruped robot, inspired by Boston Dynamics' Spot. It serves as a platform for developers to experiment with advanced locomotion and control.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=OpenDog+robot" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-bittle"><h3 class="modal-title">Bittle</h3><p class="modal-description">A small, agile, and programmable robotic dog powered by Raspberry Pi or Arduino. It's a popular open-source platform for learning and experimenting with quadruped robotics.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Bittle+robot+dog" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+        <div id="modal-poppy"><h3 class="modal-title">Poppy Project</h3><p class="modal-description">An open-source platform for creating, using, and sharing interactive 3D printed robots. It focuses on building affordable and accessible humanoid robots for science, art, and education.</p><div class="modal-buttons"><a href="https://www.google.com/search?q=Poppy+Project+robotics" target="_blank" rel="noopener noreferrer" class="modal-btn btn-details">More Details</a></div></div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                header.addEventListener('click', () => {
+                    const isActive = item.classList.contains('active');
+                    accordionItems.forEach(otherItem => {
+                        otherItem.classList.remove('active');
+                        otherItem.querySelector('.accordion-content').style.maxHeight = null;
+                    });
+                    if (!isActive) {
+                        item.classList.add('active');
+                        const content = item.querySelector('.accordion-content');
+                        content.style.maxHeight = content.scrollHeight + 50 + 'px'; // Added extra padding
+                    }
+                });
+            });
+
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalBodyContent = document.getElementById('modal-body-content');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const componentBtns = document.querySelectorAll('.robotics-component-btn');
+
+            componentBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const modalId = btn.getAttribute('data-modal-target');
+                    const modalDataSource = document.querySelector(modalId);
+                    if (modalDataSource) {
+                        modalBodyContent.innerHTML = modalDataSource.innerHTML;
+                        modalOverlay.classList.add('active');
+                    }
+                });
+            });
+
+            const closeModal = () => { modalOverlay.classList.remove('active'); };
+            closeModalBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) { closeModal(); } });
+        });
+    </script>
+</body>
+</html>
